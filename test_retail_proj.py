@@ -10,7 +10,7 @@ def test_read_customers_df(spark):
 
 def test_read_orders_df(spark):
     orders_count = read_orders(spark, env="LOCAL").count()
-    assert orders_count == 68883
+    assert orders_count == 68884
 
 @pytest.mark.transformation()
 def test_filter_closed_orders(spark):

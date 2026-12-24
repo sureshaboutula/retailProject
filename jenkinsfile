@@ -1,28 +1,43 @@
 pipeline {
     agent any
 
+    environment {
+        LABS = credentials('labcreds')
+    }
+
     stages {
         stage('Build') {
             steps {
-            echo "build completed successful"
+                bat '''
+                    python -m pip install --user pipenv
+                    pipenv --rm || exit /b 0
+                    pipenv --python 3.12
+                    pipenv install
+                '''
             }
         }
 
         stage('Test') {
             steps {
-                echo "test completed successful"
+                bat 'pipenv run pytest'
             }
         }
 
         stage('Package') {
             steps {
-                echo "package completed successful"
+                bat '''
+                    if exist retailproject.zip del /f /q retailproject.zip
+                    tar -a -c -f retailproject.zip --exclude=venv --exclude=.git --exclude=retailproject.zip .
+                '''
             }
         }
 
         stage('Deploy') {
             steps {
-                echo "deploy completed successful"
+                bat '''
+                    ssh -o StrictHostKeyChecking=no %LABS_USR%@g02.itversity.com "mkdir -p /home/itv027856/retailproject"
+                    scp -o StrictHostKeyChecking=no -r . %LABS_USR%@g02.itversity.com:/home/itv027856/retailproject
+                '''
             }
         }
     }
